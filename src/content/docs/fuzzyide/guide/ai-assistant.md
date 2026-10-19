@@ -9,7 +9,7 @@ FuzzyIDE features an integrated AI Assistant that sits alongside your code to ac
 ![AI Assistant Panel](/images/fuzzyide/ai_assistant.png)
 
 ## Accessing the Assistant
-Click the **AI Assistant Toggle** (the Info icon) on the main toolbar to open the assistant panel.
+Click the **AI Assistant Toggle** (the Info icon) on the main [toolbar](/docs/fuzzyide/guide/toolbar/#panels) to open the assistant panel.
 
 ## Key Features
 
@@ -24,7 +24,7 @@ The AI Assistant is designed to be deeply integrated into your Unity workflow. I
 
 At the top and within the AI Assistant panel, you will find several controls to manage your AI sessions:
 
-- **Model Selector:** A dropdown menu that allows you to switch between different AI models on the fly (e.g., `gpt-4o`, `gemini-1.5-pro`). The available models depend on what you have configured in the IDE Settings.
+- **Model Selector:** A dropdown menu that allows you to switch between different AI models on the fly (e.g., `gpt-4o`, `gemini-1.5-pro`). The available models depend on what you have configured in the [IDE Settings](/docs/fuzzyide/guide/settings/#ai-assistant).
 - **Auto-Apply Toggle:** When enabled, any code changes the AI suggests will be instantly applied to your scripts. Use this for maximum speed when you trust the AI's output.
 - **Clear History:** Wipes the current chat history. This is highly recommended when starting a new task, as it clears the AI's context memory and prevents confusion from previous conversations.
 - **Review Button:** If `Auto-Apply` is turned off, the AI will present code modifications as a proposal. A **Review** button will appear in the chat. Clicking it opens a diff view where you can inspect the changes side-by-side before clicking *Accept* or *Reject*.

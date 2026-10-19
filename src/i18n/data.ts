@@ -159,8 +159,8 @@ export const tools: ToolItem[] = [
     docUrl: '/docs/fuzzytypo/',
     image: '/images/tools/fuzzytypo.png',
     assetStoreUrl: 'https://assetstore.unity.com/packages/slug/404698',
-    isFeatured: false,
-    isPublished: false,
+    isFeatured: true,
+    isPublished: true,
   },
 
 ];

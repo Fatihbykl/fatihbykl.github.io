@@ -120,7 +120,7 @@ export default defineConfig({
               link: '/docs/fuzzyide/',
             },
             {
-              label: 'User Guide',
+              label: 'Code Editor',
               items: [
                 {
                   label: 'Toolbar & Core Navigation',
@@ -131,25 +131,67 @@ export default defineConfig({
                   link: '/docs/fuzzyide/guide/windows/',
                 },
                 {
-                  label: 'Live Watch Tracker',
-                  link: '/docs/fuzzyide/guide/live-watch/',
+                  label: 'Navigation & Search',
+                  link: '/docs/fuzzyide/guide/navigation-search/',
                 },
                 {
-                  label: 'Integrated CLI Terminal',
-                  link: '/docs/fuzzyide/guide/terminal/',
+                  label: 'Smart Code & Editing',
+                  link: '/docs/fuzzyide/guide/smart-code/',
                 },
                 {
-                  label: 'AI Assistant & Co-Pilot',
-                  link: '/docs/fuzzyide/guide/ai-assistant/',
+                  label: 'Unity Integration',
+                  link: '/docs/fuzzyide/guide/unity-integration/',
+                },
+                {
+                  label: 'Compilation & Domain Reload',
+                  link: '/docs/fuzzyide/guide/compilation/',
+                },
+                {
+                  label: 'Context Menu & Quick Actions',
+                  link: '/docs/fuzzyide/guide/context-menu/',
                 },
                 {
                   label: 'Smart Drag & Drop',
                   link: '/docs/fuzzyide/guide/drag-drop/',
                 },
                 {
-                  label: 'Context Menu & Quick Actions',
-                  link: '/docs/fuzzyide/guide/context-menu/',
+                  label: 'Live Watch Tracker',
+                  link: '/docs/fuzzyide/guide/live-watch/',
                 },
+                {
+                  label: 'AI Assistant & Co-Pilot',
+                  link: '/docs/fuzzyide/guide/ai-assistant/',
+                },
+              ],
+            },
+            {
+              label: 'Integrated Tools',
+              items: [
+                {
+                  label: 'Git Integration',
+                  link: '/docs/fuzzyide/guide/git/',
+                },
+                {
+                  label: 'Fuzzy Notes',
+                  link: '/docs/fuzzyide/guide/fuzzy-notes/',
+                },
+                {
+                  label: 'Writing in Fuzzy Notes',
+                  link: '/docs/fuzzyide/guide/notes-editor/',
+                },
+                {
+                  label: 'Notes ⇄ Unity & Code',
+                  link: '/docs/fuzzyide/guide/notes-unity/',
+                },
+                {
+                  label: 'Native Terminal',
+                  link: '/docs/fuzzyide/guide/terminal/',
+                },
+              ],
+            },
+            {
+              label: 'Reference & Architecture',
+              items: [
                 {
                   label: 'IDE Preferences & Settings',
                   link: '/docs/fuzzyide/guide/settings/',
@@ -158,11 +200,6 @@ export default defineConfig({
                   label: 'Keyboard Shortcuts',
                   link: '/docs/fuzzyide/guide/shortcuts/',
                 },
-              ],
-            },
-            {
-              label: 'API & Architecture',
-              items: [
                 {
                   label: 'Core Classes & Architecture',
                   link: '/docs/fuzzyide/api/core-classes/',

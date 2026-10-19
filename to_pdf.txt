@@ -1,0 +1,2 @@
+npx starlight-to-pdf http://localhost:4321/docs/fuzzytypo/ --filename FuzzyTypo_Manual --print-bg --pdf-outline --format A4
+npx starlight-to-pdf http://localhost:4321/docs/fuzzyide/ --filename FuzzyIDE_Manual --print-bg --pdf-outline --format A4
