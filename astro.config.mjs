@@ -374,6 +374,88 @@ export default defineConfig({
             },
           ],
         },
+        {
+          label: 'FuzzyOptimizer: Scene Optimization & Performance Studio',
+          items: [
+            {
+              label: 'Overview & Getting Started',
+              items: [
+                {
+                  label: 'Welcome & Overview',
+                  link: '/docs/fuzzyoptimizer/',
+                },
+                {
+                  label: '01. Getting Started',
+                  link: '/docs/fuzzyoptimizer/getting-started/',
+                },
+                {
+                  label: '02. Dashboard & Editor UI',
+                  link: '/docs/fuzzyoptimizer/dashboard/',
+                },
+              ],
+            },
+            {
+              label: 'Scene Doctor & Audit System',
+              items: [
+                {
+                  label: '03. Scene Doctor',
+                  link: '/docs/fuzzyoptimizer/scene-doctor/',
+                },
+                {
+                  label: '04. Rule Reference (49 Rules)',
+                  link: '/docs/fuzzyoptimizer/rule-reference/',
+                },
+                {
+                  label: '05. One-Click Optimize',
+                  link: '/docs/fuzzyoptimizer/one-click-optimize/',
+                },
+              ],
+            },
+            {
+              label: 'Optimization Engine & Tools',
+              items: [
+                {
+                  label: '06. Optimization Tools Suite',
+                  link: '/docs/fuzzyoptimizer/tools/',
+                },
+                {
+                  label: '07. Runtime Components',
+                  link: '/docs/fuzzyoptimizer/runtime-components/',
+                },
+              ],
+            },
+            {
+              label: 'Pipelines & Workflows',
+              items: [
+                {
+                  label: '08. Reports, CI & Build Check',
+                  link: '/docs/fuzzyoptimizer/reports-ci/',
+                },
+                {
+                  label: '09. Profiles & Settings',
+                  link: '/docs/fuzzyoptimizer/profiles-settings/',
+                },
+                {
+                  label: '10. Writing Custom Rules',
+                  link: '/docs/fuzzyoptimizer/custom-rules/',
+                },
+              ],
+            },
+            {
+              label: 'Resources & Reference',
+              items: [
+                {
+                  label: '11. Showcase Scene (Fuzzy Harbor)',
+                  link: '/docs/fuzzyoptimizer/showcase-scene/',
+                },
+                {
+                  label: '12. FAQ & Troubleshooting',
+                  link: '/docs/fuzzyoptimizer/faq/',
+                },
+              ],
+            },
+          ],
+        },
       ],
     }),
     tailwind({

@@ -162,7 +162,26 @@ export const tools: ToolItem[] = [
     isFeatured: true,
     isPublished: true,
   },
-
+  {
+    id: 'fuzzyoptimizer',
+    name: 'FuzzyOptimizer: Scene Optimization & Performance Studio',
+    version: 'v1.0.0',
+    unityVersion: 'Unity 2022.3+',
+    category: 'Optimization & Performance',
+    description: 'Automated scene auditing, performance profiling, and 1-click optimization toolkit. Diagnose bottlenecks, decimate meshes, pack synchronized PBR texture atlases, and automate CI quality gates.',
+    features: [
+      "Scene Doctor (49 Built-in Rules): Instant audit covering textures, meshes, shadows, lighting, culling, colliders, audio, and UI with automated safe/moderate fixes.",
+      "1-Click Optimize with Play Mode FPS Benchmarking: Run multi-step automated optimization pipelines (Safe, Balanced, Aggressive) with zero-risk session rollback and real-time FPS delta verification.",
+      "Smart Mesh Combiner & Synchronized Lit Atlas: Non-destructive mesh batching per grid cell paired with pixel-aligned PBR texture packing for albedo, normals, metallic, and smoothness.",
+      "Burst-Compiled QEM Decimator & Auto LOD: Parallel quadric edge collapse simplification on worker threads with zero mesh cracking and automated LODGroup setup.",
+      "Runtime Memory Shield & Headless CI Quality Gate: Zero-allocation pooling, dynamic global VFX budget limiter, and automated CLI/Player build checks with JSON/HTML reporting."
+    ],
+    docUrl: '/docs/fuzzyoptimizer/',
+    image: '/images/tools/fuzzyoptimizer.png',
+    assetStoreUrl: 'https://assetstore.unity.com/packages/slug/410632',
+    isFeatured: true,
+    isPublished: true,
+  },
 ];
 
 export function getGames(): GameItem[] {
