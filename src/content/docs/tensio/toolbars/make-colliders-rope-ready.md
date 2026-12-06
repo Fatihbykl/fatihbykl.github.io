@@ -16,7 +16,7 @@ Navigate to **Tools** > **Tensio** > **Make Colliders Rope-Ready** in the top me
 
 ## How to Use
 
-1. In the Hierarchy or Scene View, select one or more GameObjects equipped with standard Unity colliders (`BoxCollider`, `SphereCollider`, or `CapsuleCollider`).
+1. In the Hierarchy or Scene View, select one or more GameObjects equipped with standard Unity colliders (`BoxCollider`, `SphereCollider`, `CapsuleCollider`, or a `MeshCollider` on a plane).
 2. Run **Tools** > **Tensio** > **Make Colliders Rope-Ready**.
 
 <video autoplay loop muted playsinline class="w-full rounded-xl border border-neutral-800 shadow-md my-4">
@@ -28,9 +28,11 @@ Navigate to **Tools** > **Tensio** > **Make Colliders Rope-Ready** in the top me
 
 ## What It Does
 
-The utility scans all selected GameObjects and nested children:
+The utility processes the selected GameObjects (not their children — select those too if needed):
 * Identifies existing primitive colliders (`BoxCollider`, `SphereCollider`, `CapsuleCollider`).
 * Automatically attaches the matching analytical proxy component (`RopeBoxProxy`, `RopeSphereProxy`, `RopeCapsuleProxy`) without removing or affecting the original collider.
+* Adds a `RopePlaneProxy` (an infinite plane) to a `MeshCollider` whose mesh or GameObject name contains *Plane*, *Quad* or *Floor* — ideal for ground under long ropes.
+* Skips components that are already present, and logs what it added. The change is undoable.
 * Registers these primitives with Tensio's **Proxy Collision System**.
 
 :::tip[Performance Advantage]

@@ -46,7 +46,19 @@ Tensio solves this fundamental constraint problem using **XPBD (Extended Positio
     <h4 class="text-sm font-semibold text-white mb-1">✂️ Real-time Interaction</h4>
     <p class="text-xs text-neutral-400">Interactive slicing and splitting (`RopeCutter`), dynamic motor winches (`RopeWinch`), and anchor pinning.</p>
   </div>
+  <div class="p-4 rounded-lg border border-neutral-800 bg-neutral-900/40">
+    <h4 class="text-sm font-semibold text-white mb-1">🪢 Rope Links (1.3)</h4>
+    <p class="text-xs text-neutral-400">Weld ropes particle to particle: seamless cables from segments, Y-ropes, nets and breakable joints.</p>
+  </div>
+  <div class="p-4 rounded-lg border border-neutral-800 bg-neutral-900/40">
+    <h4 class="text-sm font-semibold text-white mb-1">📏 Long Ropes &amp; LOD (1.3)</h4>
+    <p class="text-xs text-neutral-400">Kilometer-long cables with Stretch Limit and Solver Iterations; LOD profiles that freeze settled ropes.</p>
+  </div>
 </div>
+
+:::note[New in 1.3]
+Rope Links, long-rope tools, LOD profiles with freezing, and correct Rigidbody coupling. See the **[Release Notes](/docs/tensio/release-notes/)** and **[Upgrading to 1.3](/docs/tensio/upgrading/)**.
+:::
 
 ---
 
@@ -56,10 +68,13 @@ Explore the detailed documentation chapters:
 
 1. **[Installation & Dependencies](/docs/tensio/installation/)** — Unity version requirements (2022.3+ LTS), package dependencies, and Burst settings.
 2. **[Quick Start Guide](/docs/tensio/quick-start/)** — Create and simulate your first rope in under 60 seconds with interactive pinning.
+   - **[Upgrading to 1.3](/docs/tensio/upgrading/)** — Behavior versions and how to move 1.2 ropes to the new physics.
+   - **[Release Notes](/docs/tensio/release-notes/)** — What changed in each version.
 3. **Core Components**:
    - **[Rope Controller](/docs/tensio/core-components/rope-controller/)** — Master component for simulation, particles, and physics parameters.
    - **[Rope Renderer](/docs/tensio/core-components/rope-renderer/)** — Continuous 3D procedural tube mesh generation and UV tiling.
    - **[Rope Chain Renderer](/docs/tensio/core-components/rope-chain-renderer/)** — High-performance GPU-instanced rigid chains.
+   - **[Rope Links](/docs/tensio/core-components/rope-link/)** — Joining ropes: welded cables, Y-ropes, nets, breakable joints.
    - **[Interaction Tools](/docs/tensio/core-components/interaction-tools/)** — Winching systems, mouse cutting, and real-time tearing.
    - **[Rope Audio](/docs/tensio/core-components/rope-audio/)** — Physics-reactive procedural audio loops and impact triggers.
 4. **Editor Toolbars**:
@@ -68,7 +83,10 @@ Explore the detailed documentation chapters:
 5. **Advanced Topics**:
    - **[Rendering Optimization & Batching](/docs/tensio/advanced/rendering-optimization/)** — Single-draw-call batching for thousands of ropes.
    - **[Collision Systems](/docs/tensio/advanced/collision-system/)** — World SphereCast vs. Analytical SDF Proxy vs. Spatial Hash.
-   - **[LOD System](/docs/tensio/advanced/lod-system/)** — Distance-based CullingGroup switching between 3D Mesh, Line, and Suspended states.
+   - **[LOD System](/docs/tensio/advanced/lod-system/)** — Profiles, per-level drawing (Mesh / Line / Hidden) and physics, freezing settled ropes.
+   - **[Long Ropes & Cables](/docs/tensio/advanced/long-ropes/)** — Solver Iterations, Stretch Limit, Long Rope preset, linked segments.
+   - **[Splines Integration](/docs/tensio/advanced/splines/)** — Unity Spline Containers as rope shapes.
+   - **[Custom Constraints](/docs/tensio/advanced/custom-constraints/)** — The `IRopeConstraint` API.
    - **[Grappling Hook Case Study](/docs/tensio/advanced/grappling-hook/)** — Complete player grappling hook implementation breakdown.
 6. **[C# Scripting API Reference](/docs/tensio/api-reference/)** — Public methods, properties, and events for runtime scripting.
 7. **[Frequently Asked Questions (FAQ)](/docs/tensio/faq/)** — Performance tuning, mobile tips, and jitter troubleshooting.

@@ -41,6 +41,14 @@ export default defineConfig({
                   label: 'Quick Start Guide',
                   link: '/docs/tensio/quick-start/',
                 },
+                {
+                  label: 'Upgrading to 1.3',
+                  link: '/docs/tensio/upgrading/',
+                },
+                {
+                  label: 'Release Notes',
+                  link: '/docs/tensio/release-notes/',
+                },
               ],
             },
             {
@@ -57,6 +65,10 @@ export default defineConfig({
                 {
                   label: 'Rope Chain Renderer',
                   link: '/docs/tensio/core-components/rope-chain-renderer/',
+                },
+                {
+                  label: 'Rope Links',
+                  link: '/docs/tensio/core-components/rope-link/',
                 },
                 {
                   label: 'Interaction Tools (Winch & Cutter)',
@@ -95,6 +107,18 @@ export default defineConfig({
                 {
                   label: 'LOD System',
                   link: '/docs/tensio/advanced/lod-system/',
+                },
+                {
+                  label: 'Long Ropes & Cables',
+                  link: '/docs/tensio/advanced/long-ropes/',
+                },
+                {
+                  label: 'Splines Integration',
+                  link: '/docs/tensio/advanced/splines/',
+                },
+                {
+                  label: 'Custom Constraints (IRopeConstraint)',
+                  link: '/docs/tensio/advanced/custom-constraints/',
                 },
                 {
                   label: 'Case Study: Grappling Hook',

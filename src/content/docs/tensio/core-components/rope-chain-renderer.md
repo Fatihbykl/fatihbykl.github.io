@@ -15,7 +15,7 @@ The `RopeChainRenderer` visualizes the rope as a succession of rigid geometric l
 
 ## Usage
 
-Attach `RopeChainRenderer` to a GameObject possessing a `RopeController` (or switch `Type` to `Chain` on the controller). Rendering uses GPU Instancing (`Graphics.DrawMeshInstanced`) for ultra-high throughput without CPU mesh regeneration.
+Create a chain with **GameObject** > **Tensio** > **Chain Rope** (link mesh and material are assigned for you), or set **Type** to `Chain` on a `RopeController`, which swaps the renderer. Rendering uses GPU Instancing (`Graphics.DrawMeshInstanced`), so no mesh is rebuilt on the CPU. If the link mesh or material is missing, the inspector offers **Assign Default Chain Assets**.
 
 ---
 
@@ -23,13 +23,13 @@ Attach `RopeChainRenderer` to a GameObject possessing a `RopeController` (or swi
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **Link Mesh** | `Mesh` | `ChainLink` | 3D mesh asset representing a single link element (e.g. torus or oval ring). |
-| **Link Material** | `Material` | `ChainMat` | Material assigned to links. **Must have "Enable GPU Instancing" checked**. |
-| **Link Spacing** | `float` | `0.3` | Center-to-center distance between successive links along the spline. |
+| **Link Mesh** | `Mesh` | — | Mesh of a single link (e.g. a torus or oval ring). |
+| **Link Material** | `Material` | — | Material of the links. **Must have "Enable GPU Instancing" checked**. |
+| **Link Spacing** | `float` | `0.2` | Center-to-center distance between successive links along the spline. |
 | **Link Scale** | `Vector3` | `(1, 1, 1)` | Uniform or non-uniform scaling multiplier applied to the link mesh. |
 | **Alternating Rotation** | `bool` | `true` | Rotates alternate links by 90 degrees around the forward axis for classic chain topology. |
 | **Link Offset** | `float` | `0.0` | Slides the link pattern along the spline. Essential for animating chains sliding through pulleys. |
-| **Use Batching** | `bool` | `false` | Registers with `RopeChainBatcher` to draw all compatible scene chains in a single GPU draw call. |
+| **Use Batching** | `bool` | `true` | Registers with `RopeChainBatcher`, which draws all chains sharing mesh and material together. |
 
 ---
 
@@ -42,3 +42,7 @@ As ropes loop, twist, or whip through 3D space, standard parallel-transport fram
 ### 2. Dynamic Link Allocation
 
 When ropes extend or retract (e.g. via winches or grappling hooks), `RopeChainRenderer` calculates required link counts dynamically and resizes instanced matrix buffers on the fly without GC allocations.
+
+### 3. Baking
+
+**Bake Mesh** on the Rope Controller saves the current chain as a static mesh asset and prefab; from code, `BakeMesh()` returns the combined mesh.

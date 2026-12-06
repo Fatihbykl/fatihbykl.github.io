@@ -20,22 +20,32 @@ Attach `RopeAudio` to any GameObject hosting a `RopeController`. The component r
 | :--- | :--- | :--- | :--- |
 | **Profile** | `RopeAudioProfile` | — | ScriptableObject asset containing sound clips and tuning thresholds. |
 | **Lerp Speed** | `float` | `5.0` | Smoothing rate at which audio volume and pitch adapt to instantaneous physics spikes. |
+| **Impact Pool Size** | `int` | `4` | Audio sources reused for overlapping impact sounds. |
 
 ---
 
 ## Rope Audio Profile
 
 To create an audio profile asset:
-1. In the Unity Project window, right-click and choose **Create** > **Tensio** > **Rope Audio Profile**.
+1. In the Unity Project window, right-click and choose **Create** > **Tensio** > **Audio Profile**.
 2. Configure clips according to material properties (e.g. heavy metallic chain clinks vs. creaking hemp fibers):
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| **Tension Loop** | `AudioClip` | Looping audio played when cable undergoes tensile elongation (creaking/groaning). |
-| **Wind Loop** | `AudioClip` | Looping sound played when rope whips rapidly through air (whooshing effect). |
-| **Impact Clips** | `AudioClip[]` | Sound pool randomly sampled when rope particles hit colliders. |
-| **Snap Sound** | `AudioClip` | High-impact one-shot played if the rope snaps due to extreme stretch. |
-| **Thresholds** | `FloatSettings` | Minimum velocity and stress values required before audio starts playing. |
+| Section | Property | Default | Description |
+| :--- | :--- | :--- | :--- |
+| Global | **Mixer Group** | — | Audio Mixer Group the sources play through. |
+| Tension | **Tension Loop** | — | Loop played while the rope is stretched (creaking). |
+| | **Max Tension Volume** / **Pitch** | `0.5` / `1.5` | Volume and pitch at full stress. |
+| | **Stress Threshold** | `1.05` | Stress ratio at which the creak starts. |
+| | **Max Stress Ratio** | `1.5` | Stress ratio of full volume and pitch. |
+| Aerodynamics | **Wind Loop** | — | Loop played when the rope whips through the air. |
+| | **Max Wind Volume** | `1.0` | Volume at full speed. |
+| | **Max Wind Velocity** | `10` | Average particle speed (m/s) of full volume. |
+| Impacts | **Impact Clips** | — | Clips picked at random when the rope hits something. |
+| | **Impact Volume** | `0.8` | Volume of impacts. |
+| | **Min / Max Impact Velocity** | `1` / `10` | Impact speeds mapped to silent / full volume. |
+| | **Impact Cooldown** | `0.15` | Minimum time between two impact sounds (s). |
+| Breaking | **Snap Sound** / **Snap Volume** | — / `1.0` | One-shot played when the rope snaps. |
+| 3D | **Rolloff Mode**, **Min / Max Distance** | `Logarithmic`, `1` / `20` | 3D spatial settings of the sources. |
 
 ---
 
@@ -43,4 +53,5 @@ To create an audio profile asset:
 
 * **Tension Creak:** Volume and pitch rise continuously as `CurrentStressRatio` approaches the snapping threshold.
 * **Aerodynamic Whoosh:** Modulates volume proportionally to the root-mean-square velocity of all simulated particles.
-* **Surface Impacts:** Automatically triggers when `RopeController.OnCollisionImpulse` fires above the noise floor.
+* **Surface Impacts:** Plays when `RopeController.OnCollisionImpulse` reports a hit faster than **Min Impact Velocity**.
+* **Snap:** Plays when the rope is cut or snaps (`OnRopeCut`).

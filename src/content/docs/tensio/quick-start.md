@@ -15,6 +15,10 @@ This guide will walk you through setting up a basic interactive physics rope in 
 
 ## 1. Creating a Rope
 
+### The Fast Way: GameObject Menu
+
+In the Hierarchy, right-click and choose **Tensio** > **Elastic Rope** or **Tensio** > **Chain Rope** (also under **GameObject** > **3D Object** > **Tensio**). The rope is created at the Scene view pivot with its controller, renderer and default material, and is framed in the Scene view. Skip to [Step 4](#step-4-configure-initial-parameters).
+
 ### Step 1: Create the Container GameObject
 
 Create an empty GameObject in your scene to act as the rope container:
@@ -27,7 +31,7 @@ With `MyRope` selected in the Hierarchy:
 1. In the Inspector, click **Add Component**.
 2. Search for and select **`Rope Controller`**.
 
-The `RopeController` component manages the internal XPBD physics simulation, particle arrays, and constraints.
+The `RopeController` component manages the internal XPBD physics simulation, particle arrays, and constraints. It creates its control points for you, starting at the GameObject.
 
 ### Step 3: Add a Visual Renderer
 
@@ -35,7 +39,7 @@ The rope needs a renderer component to be visible in the camera view. Choose one
 
 * **Option A: Continuous Tube (`Rope Renderer`)**
   * Generates a procedural smooth 3D mesh along the physics particles.
-  * Assign a standard Unity material (e.g. `Default-Material` or one of the materials in `Tensio/Demos/Materials`).
+  * Assign a material, or click **Assign Default Rope Material** in the renderer's inspector.
 * **Option B: Rigid Chain Links (`Rope Chain Renderer`)**
   * Renders individual chain links via GPU instanced batching.
   * Assign a `Link Mesh` (e.g., chain link FBX) and an instancing-enabled `Material`.
@@ -46,13 +50,18 @@ You can change the **Type** field on the `Rope Controller` inspector between `El
 
 ### Step 4: Configure Initial Parameters
 
-Under the **Init Settings** foldout in `Rope Controller`:
-* **Length:** Set to `10` (meters).
-* **Particle Count:** Set to `20` (higher counts create heavier, smoother curves).
+In the **General** tab of `Rope Controller`:
+* **Particle Count:** `20` is a good start (more particles give smoother curves at a higher cost).
+* **Length:** with **Auto-Fit to Curve** on, the length follows the curve. Turn it off and type a length, then click **Scale** to resize the curve to it — or **Fit** to take the curve's length.
+* **Pin First Particle** (on by default) holds the start of the rope at the GameObject.
 
 ### Step 5: Enter Play Mode
 
 Click the **Play** button in Unity. You will see your rope spawn, drape under realistic gravitational acceleration, and settle smoothly!
+
+:::tip[Shape it in the editor]
+Click **Relax Shape** in the General tab to let the rope drape in the editor, so it already hangs naturally when Play starts.
+:::
 
 ---
 
@@ -73,7 +82,8 @@ Anchoring ropes to static environmental points or moving Rigidbodies requires ju
 
 :::note[Static vs Dynamic Pinning]
 * If the **Target** field is left empty, the particle is pinned to its initial world-space position.
-* If assigned to an object with a **Rigidbody**, Tensio automatically establishes **two-way coupling** — the rope pulls the body and the body pulls the rope!
+* If assigned to an object with a non-kinematic **Rigidbody**, Tensio automatically establishes **two-way coupling** — the rope pulls the body and the body pulls the rope!
+* To make the collider objects in your scene collide with ropes cheaply, use **[Make Colliders Rope-Ready](/docs/tensio/toolbars/make-colliders-rope-ready/)**.
 :::
 
 ---
@@ -83,3 +93,5 @@ Anchoring ropes to static environmental points or moving Rigidbodies requires ju
 - Learn about all simulation parameters in the **[Rope Controller Deep Dive](/docs/tensio/core-components/rope-controller/)**.
 - Configure procedural tube meshes in **[Rope Renderer](/docs/tensio/core-components/rope-renderer/)**.
 - Set up GPU-instanced chain links in **[Rope Chain Renderer](/docs/tensio/core-components/rope-chain-renderer/)**.
+- Join ropes together with **[Rope Links](/docs/tensio/core-components/rope-link/)**.
+- Open the showcase scene `Tensio/Demos/Scenes/LinksAndLODScene` (or click **Open Showcase Scene** in the Welcome Window).

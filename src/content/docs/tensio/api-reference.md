@@ -1,208 +1,219 @@
 ---
 title: Tensio — C# Scripting API Reference
-description: Complete public API reference, namespace definitions, lifecycle hooks, and code examples for Tensio.
+description: Public API of RopeController, renderers, Rope Links, the interaction manager, LOD and custom constraints, with examples.
 slug: docs/tensio/api-reference
 ---
 
-This page provides the complete technical API specification for core Tensio classes, native memory buffers, and simulation hooks under the `Tensio` (and `FuzzyLogicLabs.Tensio`) namespace.
+All Tensio types live in the `Tensio` namespace (demo scripts in `Tensio.Demos`).
+
+```csharp
+using Tensio;
+```
 
 ---
 
 ## 1. `RopeController`
 
-The primary simulation controller and interface for runtime rope manipulation.
+The simulation component of a rope.
 
-```csharp
-namespace Tensio
-{
-    public class RopeController : MonoBehaviour
-}
-```
+### Settings
 
-### Public Properties
+| Member | Type | Description |
+| :--- | :--- | :--- |
+| `InitSettings` | `RopeInitSettings` | Type, ParticleCount, Length, AutoCalculateLength, PinFirstParticle, FollowFirstParticle, IsClosedLoop. Changes apply on `InitializeRope()`. |
+| `PhysicsSettings` (alias `Settings`) | `RopePhysicsSettings` | Gravity, SubSteps, Compliance, SolverIterations, StretchLimit, damping, collision, breaking, debris… Most fields apply live. |
+| `AeroSettings` | `AerodynamicsSettings` | WindDirection, WindSpeed, TurbulenceStrength, TurbulenceFrequency, AirDrag. |
+| `ControlPoints` | `List<BezierPoint>` | Bezier shape (Position, TangentIn/Out, Mode, IsPinned, PinTarget, PinOffset). Call `RefreshParticlesFromBezier()` after editing. |
+| `InitMode` | `RopeInitMode` | `Bezier` or `Spline` (with the Splines package; see `SplineReference`, `PinnedSplineKnots`). |
+| `BehaviorVersion` | `int` | `0` = 1.2 physics, `1` = 1.3. See [Upgrading](/docs/tensio/upgrading/). |
+| `UsesLegacyBehavior` | `bool` | True for 1.2 physics. |
+| `DefaultBehaviorVersionForNewRopes` | `static int` | Version given to ropes created with `AddComponent`. |
 
-| Property | Type | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `InitSettings` | `RopeInitSettings` | get / set | Configuration structure for initialization (Length, ParticleCount, Type). |
-| `PhysicsSettings` | `RopePhysicsSettings` | get / set | Runtime physics properties (Gravity, Compliance, Friction, Mass, Substeps). |
-| `AeroSettings` | `AerodynamicsSettings`| get / set | Wind vector, turbulence, and air drag coefficients. |
-| `CurrentLength` | `float` | get | Target resting length in meters. |
-| `CurrentStressRatio` | `float` | get | Current elongated length divided by resting length (`> 1.0` indicates tension). |
-| `AverageVelocity` | `float` | get | Magnitude of average velocity across all particles. |
-| `ParticleCount` | `int` | get | Total number of simulation particles. |
-| `Positions` | `NativeArray<float3>` | get | Direct read-only access to unmanaged particle position buffer. |
-| `Velocities` | `NativeArray<float3>` | get | Direct access to unmanaged particle velocity buffer. |
+### State
 
-### Public Methods
+| Member | Type | Description |
+| :--- | :--- | :--- |
+| `ParticleCount` | `int` | Number of particles. |
+| `CurrentLength` | `float` | Rest length (m). |
+| `CurrentStressRatio` | `float` | Stretch of the rope (`> 1` = under tension). |
+| `AverageVelocity` | `float` | Average particle speed (m/s). |
+| `Positions` / `Velocities` | `NativeArray<float3>` | Particle buffers of the solver (complete jobs with `Solver.CompleteJobs()` before reading outside the rope's own callbacks). |
+| `Solver` | `RopeSolver` | The underlying solver (positions, velocities, inverse masses). |
+| `PinConstraints` | `List<PinConstraint>` | Active pins. |
+| `IsSimulated` | `bool` | Stepped this frame (initialized, enabled, not static or frozen). |
+| `IsAvailable` | `bool` | Has particle data others can attach to (also when frozen or static). |
+| `IsFrozen` | `bool` | Frozen by `Freeze()` (e.g. by LOD). |
+| `HasDynamicBodyPins` | `bool` | Pinned to at least one non-kinematic Rigidbody. |
+| `AttachedLinks` / `AttachedLinkCount` | `IReadOnlyList<RopeLink>` / `int` | Enabled Rope Links attached to this rope. |
+| `AllRopes` | `static List<RopeController>` | Every active rope. |
 
-#### `void InitializeRope()`
-Rebuilds the internal XPBD solver buffers and constraints based on the current `InitSettings`. Call this after altering `ParticleCount` or `Type` at runtime.
+### Methods
 
-#### `void PinParticle(int index, Transform target, Vector3 worldPos)`
-Anchors particle at `index` to the specified `target` transform.
-* `index`: Particle index (`0` for start, `ParticleCount - 1` for end).
-* `target`: GameObject transform to pin to.
-* `worldPos`: World position at attachment time (calculates local offset automatically).
-
-#### `void SetCurrentLength(float length)`
-Dynamically modifies the resting length of the cable. Used extensively for winching and grapple reeling.
-
-#### `void Split(int segmentIndex, float segmentFraction)`
-Slices the rope at the given segment, spawning an independent second `RopeController` GameObject.
-* `segmentIndex`: The segment index to sever (`0` to `ParticleCount - 2`).
-* `segmentFraction`: Position along segment (`0.0` to `1.0`).
-
-#### `bool Raycast(Ray ray, out float hitDistance, out int segmentIndex, out float segmentFraction)`
-Performs an analytical ray intersection test against the simulated rope particles.
-
-#### `void SetParticlePosition(int index, Vector3 position)`
-Teleports a particle to a specific position and zeroes out its velocity vector.
+| Method | Description |
+| :--- | :--- |
+| `InitializeRope()` | Rebuilds the solver from `InitSettings` (call after changing ParticleCount, Type or Loop at runtime). |
+| `PinParticle(int index, Transform target, Vector3 worldPos)` | Pins a particle to `target` at `worldPos` (the local offset is computed). |
+| `UnpinParticle(int index)` / `UnpinAll()` | Removes pins. |
+| `SetCurrentLength(float length)` / `ChangeLength(float delta)` | Changes the rest length (winches, grappling hooks). |
+| `GetParticlePosition(int i)` / `GetParticleVelocity(int i)` | Reads one particle. |
+| `SetParticlePosition(int i, Vector3 pos)` | Teleports a particle (velocity reset). |
+| `SetVelocities(int i, Vector3 vel)` | Sets a particle's velocity. |
+| `AddForce(int i, Vector3 force)` / `AddForceToAll(Vector3 force)` | Applies forces. |
+| `AddExplosionForce(float force, Vector3 position, float radius)` | Pushes particles away from a point. |
+| `GetVisualPositions(NativeArray<float3> output)` | Interpolated, pin-snapped positions as rendered. |
+| `Raycast(Ray ray, out float distance, out int segment, out float fraction)` | Ray test against the rope. |
+| `Split(int segment, float fraction)` | Cuts the rope; the far part becomes a new rope. |
+| `SplitAtWorldPosition(Vector3 worldPos)` | Cuts at the point closest to a world position. |
+| `SplitAtParticle(int index)` | Cuts exactly at a particle without adding one; returns the new rope (used by `SplitIntoLinkedSegments`). |
+| `ApplyLongRopePreset()` | Solver Iterations 2, Stretch Limit 0.05. |
+| `Freeze()` / `Wake()` | Stops / resumes the simulation; a frozen rope keeps its shape and anchors linked ropes. |
+| `RefreshParticlesFromBezier()` / `RefreshParticlesFromSpline()` | Re-samples particles and pins from the curve. |
+| `GetCalculatedCurveLength()` / `ScaleCurveToLength(float length)` | Curve length, and scaling the curve to a length. |
 
 ### Events
 
 ```csharp
-// Fired when particle undergoes high-energy collision impact
+// A particle hit something: contact point and impact speed (m/s).
 public event Action<Vector3, float> OnCollisionImpulse;
 
-// Fired when the rope is severed via Split() or tensile snapping
+// The rope was cut or snapped.
 public event Action OnRopeCut;
+
+// The rope was cut by Split: (this rope, the new rope or null, segment index of the cut).
+// Particle i > segmentIndex of the old rope becomes particle i - segmentIndex of the new one.
+public event Action<RopeController, RopeController, int> OnSplit;
 ```
 
 ---
 
 ## 2. `RopeRenderer`
 
-Handles procedural Catmull-Rom tube mesh generation.
-
-```csharp
-namespace Tensio
-{
-    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    public class RopeRenderer : MonoBehaviour
-}
-```
-
-### Public Properties & Buffer Access
-
 | Member | Type | Description |
 | :--- | :--- | :--- |
-| `Radius` | `float` | Cross-sectional tube radius in meters. |
-| `UVOffset` | `float` | Longitudinal texture offset coordinate for animation. |
-| `TextureTiling` | `float` | UV repetitions per linear meter. |
-| `VertexCount` | `int` | Total vertices in active procedural mesh buffer. |
-| `IndexCount` | `int` | Total triangle indices in active mesh buffer. |
-
-#### Buffer Methods
-* `NativeArray<RopeVertex> GetVertices()`: Returns raw unmanaged vertex buffer (Position, Normal, UV).
-* `NativeArray<ushort> GetIndices()`: Returns raw triangle index buffer.
-
----
+| `Material` | `Material` | Rope material. |
+| `Radius`, `TextureTiling`, `UVOffset` | `float` | Tube radius, texture repeats per meter, texture offset. |
+| `TurnsPerMeter`, `TwistOffset`, `TwistSpeed` | `float` | Twist settings. |
+| `StretchReactiveTwist`, `MinTwistScale` | `bool`, `float` | Stretch-reactive twist. |
+| `ContinuesAtStart` / `ContinuesAtEnd` | `bool` | The end continues seamlessly into a linked rope (no cap). |
+| `HasData`, `VertexCount`, `IndexCount` | | Mesh buffer state. |
+| `GetVertices()` | `NativeArray<RopeVertex>` | Vertex buffer (position, normal, tangent, uv). |
+| `GetIndices()` | `NativeArray<int>` | Index buffer (32-bit since 1.3). |
+| `BakeMesh()` | `Mesh` | Copy of the current mesh. |
 
 ## 3. `RopeChainRenderer`
 
-Manages GPU-instanced rigid chain meshes.
-
-```csharp
-namespace Tensio
-{
-    public class RopeChainRenderer : MonoBehaviour
-}
-```
-
-### Properties
-* `LinkSpacing` (`float`): Center-to-center spacing between chain links.
-* `LinkOffset` (`float`): Linear shift of link patterns along the spline.
-* `AlternatingRotation` (`bool`): Enables 90-degree alternation for links.
+`LinkMesh`, `LinkMaterial`, `LinkSpacing`, `LinkOffset` (scroll links along the rope) and `BakeMesh()`.
 
 ---
 
-## 4. `RopeInteractionManager`
+## 4. `RopeLink`
 
-Global singleton coordinating inter-rope spatial hash collisions.
+See **[Rope Links](/docs/tensio/core-components/rope-link/)**.
 
-```csharp
-namespace Tensio
-{
-    public class RopeInteractionManager : MonoBehaviour
-    {
-        public static RopeInteractionManager Instance { get; }
-        public float CellSize { get; set; }
-        public void Register(RopeController rope);
-        public void Unregister(RopeController rope);
-    }
-}
-```
+| Member | Description |
+| :--- | :--- |
+| `RopeA`, `ParticleA`, `RopeB`, `ParticleB` | Linked particles (negative = from the end). |
+| `Mode` (`Weld` / `Distance`), `RestLength`, `Compliance`, `BendingContinuity`, `BreakForce` | Joint settings. |
+| `IsBroken`, `OnBreak` | Breaking. Enable the component again to rejoin. |
+| `CurrentForce`, `SmoothedForce`, `CurrentGap`, `HasForce`, `WasSolvedLastStep` | Live values. |
+| `static Connect(ropeA, particleA, ropeB, particleB)` | Weld (snapping B onto A). |
+| `static Connect(ropeA, particleA, ropeB, particleB, LinkMode mode, bool snap)` | Link with a mode. |
+| `static SplitIntoLinkedSegments(rope, segments)` | Cuts a running rope into welded segments; returns them in order. |
+| `SnapBToA()` | Moves B's particle onto A's. |
 
 ---
 
-## 5. `RopeLODController`
+## 5. `RopeInteractionManager`
 
-Level of Detail manager based on Unity `CullingGroup`.
+Steps ropes together for rope-on-rope collision and solves constraints (Rope Links).
 
 ```csharp
-namespace Tensio
+public class RopeInteractionManager : MonoBehaviour
 {
-    public class RopeLODController : MonoBehaviour
-    {
-        public int CurrentLOD { get; } // 0 = Mesh, 1 = Line, 2 = Culled, 3 = Suspended
-        public float CurrentDistance { get; }
-        public string DebugStatus { get; }
-    }
+    public static RopeInteractionManager Instance { get; }
+    public static RopeInteractionManager GetOrCreate();
+
+    public int   SubSteps = 10;             // replaces the Sub Steps of the 1.3 ropes it drives
+    public float CellSize = 0.2f;           // spatial hash cell, larger than the thickest rope
+    public int   ConstraintIterations = 1;  // 2-4 for dense nets
+    public bool  StepLegacyRopes = true;    // also step 1.2 ropes (false on auto-created managers)
+
+    public void Register(RopeController rope);
+    public void Unregister(RopeController rope);
+    public bool Drives(RopeController rope);
+
+    public void RegisterConstraint(IRopeConstraint c);
+    public void RegisterConstraintFirst(IRopeConstraint c);
+    public void UnregisterConstraint(IRopeConstraint c);
 }
 ```
 
 ---
 
-## 6. Complete Scripting Example
+## 6. `RopeLODController`
 
-A C# component showing how to monitor rope stress and trigger emergency brakes:
+See **[LOD System](/docs/tensio/advanced/lod-system/)**.
+
+```csharp
+public class RopeLODController : MonoBehaviour
+{
+    public LODProfile Profile;              // Custom, VisualOnly, Balanced, LongRope
+    public void ApplyProfile(LODProfile p);
+
+    public float DistanceMeshToLine, DistanceLineToCull, DistanceSuspendPhysics;
+    public LevelDrawMode LOD0_Draw, LOD1_Draw, LOD2_Draw;          // Mesh, Line, Hidden
+    public LevelPhysics  LOD0_Physics, LOD1_Physics, LOD2_Physics, FarPhysics; // Simulate, FreezeWhenSettled, Freeze
+
+    public int   CurrentLOD { get; }        // 0 mesh, 1 line, 2 not drawn, 3 suspended/frozen
+    public float CurrentDistance { get; }
+    public bool  IsPhysicsFrozen { get; }
+    public bool  IsSettled { get; }
+    public int   CurrentSubSteps { get; }
+}
+```
+
+---
+
+## 7. `IRopeConstraint`
+
+Your own constraints, solved after every sub-step. See **[Custom Constraints](/docs/tensio/advanced/custom-constraints/)**.
+
+---
+
+## 8. Example: Cable Safety Monitor
 
 ```csharp
 using UnityEngine;
 using Tensio;
 
-public class ElevatorSafetySystem : MonoBehaviour
+public class CableSafetyMonitor : MonoBehaviour
 {
     [SerializeField] private RopeController cable;
-    [SerializeField] private float maxSafeStressRatio = 1.25f; // 25% stretch max
+    [SerializeField] private RopeLink hook;          // the joint holding the load
+    [SerializeField] private float warnStress = 1.25f;
 
-    private void OnEnable()
+    void OnEnable()
     {
-        if (cable != null)
-        {
-            cable.OnRopeCut += HandleCableSnapped;
-            cable.OnCollisionImpulse += HandleHardImpact;
-        }
+        cable.OnRopeCut += HandleCut;
+        if (hook != null) hook.OnBreak += HandleHookBroke;
     }
 
-    private void OnDisable()
+    void OnDisable()
     {
-        if (cable != null)
-        {
-            cable.OnRopeCut -= HandleCableSnapped;
-            cable.OnCollisionImpulse -= HandleHardImpact;
-        }
+        cable.OnRopeCut -= HandleCut;
+        if (hook != null) hook.OnBreak -= HandleHookBroke;
     }
 
-    private void Update()
+    void Update()
     {
-        if (cable == null) return;
+        if (cable.CurrentStressRatio > warnStress)
+            Debug.LogWarning($"Cable stretched {cable.CurrentStressRatio:F2}x");
 
-        // Monitor real-time tensile strain
-        if (cable.CurrentStressRatio > maxSafeStressRatio)
-        {
-            Debug.LogWarning($"[Elevator] Critical cable stress: {cable.CurrentStressRatio:F2}x! Engaging hydraulic brakes.");
-        }
+        if (hook != null && !hook.IsBroken)
+            Debug.Log($"Hook load: {hook.SmoothedForce:0} N of {hook.BreakForce:0} N");
     }
 
-    private void HandleCableSnapped()
-    {
-        Debug.LogError("[Elevator] CABLE SEVERED! Deploying emergency clamp system.");
-    }
-
-    private void HandleHardImpact(Vector3 contactPoint, float impulseMagnitude)
-    {
-        Debug.Log($"[Elevator] Cable struck object at {contactPoint} with force {impulseMagnitude} N.");
-    }
+    void HandleCut() => Debug.LogError("Cable cut!");
+    void HandleHookBroke(RopeLink link) => Debug.LogError($"{link.name} gave way");
 }
 ```

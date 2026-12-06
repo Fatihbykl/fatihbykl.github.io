@@ -13,7 +13,8 @@ Tensio offers three distinct collision modes tailored for different scene scales
 The most flexible method, allowing ropes to interact with the broader game world (static terrain, complex architecture, arbitrary convex/concave mesh colliders, and dynamic objects).
 
 * **Mechanism:** Dispatches parallel `Physics.SphereCast` ray sweeps along particle trajectories.
-* **Setup:** On `RopeController`, set the **Collision Mask** to your target layers (e.g. `Default`, `Ground`, `Obstacles`).
+* **Setup:** On `RopeController` (**Physics** tab), set the **Collision Mask** to your target layers (e.g. `Default`, `Ground`, `Obstacles`). It is `Nothing` by default, so new ropes ignore world colliders until you set it.
+* **Response:** **Friction** (`0.2` default) and **Particle Radius** (`0.05` default) control how the rope rests and slides.
 
 :::tip[Pros & Cons]
 * **Pros:** Works out of the box with all standard Unity colliders without scene modification.
@@ -34,6 +35,12 @@ An ultra-fast, zero-allocation collision system running entirely within Burst jo
   * `RopePlaneProxy`
   *(Or use the automated [Make Colliders Rope-Ready](/docs/tensio/toolbars/make-colliders-rope-ready/) tool).*
 
+Proxies work regardless of the Collision Mask.
+
+### Two-Way Coupling
+
+Enable **Enable Two-Way Coupling** on the `RopeController` to push back the Rigidbodies of the proxies the rope hits (a rope swept across a stack of crates knocks them over). **Two-Way Coupling Force** scales the reaction.
+
 :::tip[Pros & Cons]
 * **Pros:** Up to 10x faster than PhysX raycasts; perfectly smooth surface gliding; mathematically immune to tunneling.
 * **Cons:** Restricted to analytical primitive shapes.
@@ -43,13 +50,15 @@ An ultra-fast, zero-allocation collision system running entirely within Burst jo
 
 ## 3. Inter-Rope Collision (Rope-on-Rope)
 
-Prevents ropes from passing through themselves or other ropes, essential for tying knots, tangled cable piles, nets, or whip-cracking mechanics.
+Prevents ropes from passing through other ropes, essential for tangled cable piles, nets, or whip-cracking mechanics. Collision of a rope with **itself** is controlled separately by **Enable Self Collision** (on by default; turn it off for long ropes that cannot cross themselves).
 
 * **Mechanism:** Global uniform **Spatial Hashing** executed across all registered particles.
 * **Setup:**
-  1. Add a single `RopeInteractionManager` component to a persistent manager in your scene.
-  2. On each `RopeController`, check **Support Inter Rope Collision**.
+  1. On each `RopeController`, check **Enable Interaction** (Physics ▸ Inter-Rope Collision). The first time, a `RopeInteractionManager` is added to the scene for you (you can also add one yourself).
+  2. Tune the manager and **Inter Rope Stiffness** on the ropes.
+
+The manager steps the ropes it drives together, with its own **Sub Steps** (default `10`). It is also what solves [Rope Links](/docs/tensio/core-components/rope-link/) and [custom constraints](/docs/tensio/advanced/custom-constraints/).
 
 ### Configuration Parameters
-* **Cell Size:** Diameter of spatial hash buckets. Set slightly larger than your thickest rope's diameter (default `~0.25m`).
-* **Stiffness:** Repulsion force pushing intersecting strands apart (`0.5` recommended for maximum numerical stability).
+* **Cell Size** (manager): size of spatial hash buckets. Set slightly larger than your thickest rope's diameter (default `0.2` m).
+* **Inter Rope Stiffness** (rope): softness of rope-on-rope contacts, `0.1` – `1` (default `0.5`, recommended for numerical stability).

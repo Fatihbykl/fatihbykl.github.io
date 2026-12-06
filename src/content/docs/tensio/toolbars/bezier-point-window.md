@@ -26,6 +26,7 @@ The floating toolbar docks directly inside the Scene View, giving instant access
 * **Straight:** Re-aligns selected points into a strict line segment.
 * **Align:** Distributes spacing between intermediate points evenly.
 * **Flatten Y Axis:** Normalizes all selected points to their average Y elevation.
+* **Bake to Static Mesh:** Saves the current rope mesh as an asset and a prefab (same as **Bake Mesh** in the Rope Controller).
 
 <video autoplay loop muted playsinline class="w-full rounded-xl border border-neutral-800 shadow-md my-4">
   <source src="/images/tensio/shape_modifiers.mp4" type="video/mp4" />

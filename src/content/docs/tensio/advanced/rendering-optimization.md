@@ -13,7 +13,7 @@ Rendering hundreds or thousands of individual dynamic ropes in real time can qui
 The `RopeBatchManager` merges the dynamic meshes generated across multiple `RopeRenderer` instances into a shared multi-buffer mesh.
 
 ### Setup
-1. On each `RopeRenderer`, check the **Use Batching** toggle.
+1. On each `RopeRenderer`, keep **Use Batching** on (the default).
 2. Ensure the ropes share the exact same **Material** reference.
 
 ### How It Operates
@@ -27,7 +27,7 @@ The `RopeBatchManager` merges the dynamic meshes generated across multiple `Rope
 For rigid chains, `RopeChainBatcher` leverages hardware **GPU Instancing** (`Graphics.DrawMeshInstanced`) to render thousands of individual links without generating any CPU mesh vertices.
 
 ### Requirements
-* Enable **Use Batching** on each `RopeChainRenderer`.
+* Keep **Use Batching** on (the default) on each `RopeChainRenderer`.
 * Ropes must share the same **Mesh** and **Material**.
 * The material must have **"Enable GPU Instancing"** turned on in the Unity Inspector.
 
@@ -40,5 +40,5 @@ Standard GPU instancing caps buffers at 1,023 matrices per call. `RopeChainBatch
 ## 3. Best Practices for Maximum Framerates
 
 1. **Material Atlas Sharing:** Maximize the number of ropes sharing identical materials to ensure batching can merge them.
-2. **Combine with LOD:** Pair batching with the **[LOD System](/docs/tensio/advanced/lod-system/)** to automatically downgrade far ropes into inexpensive billboard line renderers.
+2. **Combine with LOD:** Pair batching with the **[LOD System](/docs/tensio/advanced/lod-system/)** to draw far ropes as inexpensive lines, hide them beyond that, and freeze settled ones.
 3. **Shadow Optimization:** Disable shadow casting on thin decorative cables (e.g. distant telephone or suspension wires) to cut shadow-pass draw overhead.

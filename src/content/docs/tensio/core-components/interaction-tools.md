@@ -23,9 +23,13 @@ The `RopeWinch` component dynamically spools rope out or reels it in, accurately
 | :--- | :--- | :--- | :--- |
 | **Winch Speed** | `float` | `2.0` | Retraction/extension speed in meters per second. |
 | **Min Length** | `float` | `0.5` | Minimum limit preventing negative lengths or solver compression crashes. |
-| **Max Length** | `float` | `50.0` | Maximum limit for total deployed cable. |
-| **Extend Key** | `KeyCode` | `DownArrow` | Test hotkey for feeding cable out. |
-| **Retract Key** | `KeyCode` | `UpArrow` | Test hotkey for reeling cable in. |
+| **Max Length** | `float` | `20.0` | Maximum cable length. Raised to the rope's length at start if the rope is longer. |
+| **Extend Key** | `KeyCode` | `DownArrow` | Key that feeds cable out. |
+| **Retract Key** | `KeyCode` | `UpArrow` | Key that reels cable in. |
+
+:::note[Input System]
+With the new Input System, the winch reads `DownArrow` / `S` for extending and `UpArrow` / `W` for retracting; other keys fall back to the arrows. To drive a winch from your own input, call `rope.SetCurrentLength()` or `rope.ChangeLength()` from a script.
+:::
 
 ### Visual Synchronization
 
@@ -44,17 +48,20 @@ The `RopeCutter` utility enables players to slice ropes dynamically during gamep
 
 ### Usage
 
-1. Attach `RopeCutter` to your player camera or an input manager GameObject.
-2. (Optional) Assign a Unity `LineRenderer` to render a cutting slash visual trail.
+1. Add `RopeCutter` to any GameObject in the scene (it adds a `LineRenderer` for the slash trail).
+2. Hold the mouse button and swipe across a rope. The cutter raycasts from `Camera.main` through the mouse position against every rope.
 
 ### Parameters
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| **Mouse Button** | `int` | `0` | Mouse button index to initiate cut (`0` = Left Click, `1` = Right Click). |
+| **Mouse Button** | `int` | `0` | Mouse button that cuts (`0` left, `1` right, `2` middle). |
 | **Max Distance** | `float` | `100.0` | Maximum camera raycast distance for targeting ropes. |
-| **Min Cut Interval** | `float` | `0.15` | Cooldown period between cuts in seconds to prevent spamming. |
-| **Trail Settings** | `TrailConfig` | — | Controls the width, color gradient, and fade duration of the cursor slash. |
+| **Visual Depth** | `float` | `10.0` | Distance from the camera at which the trail is drawn. |
+| **Trail Length** | `int` | `10` | Number of points in the trail. |
+| **Trail Width** | `float` | `0.1` | Width of the trail. |
+| **Trail Color** | `Color` | `Red` | Color of the trail. |
+| **Min Cut Interval** | `float` | `0.05` | Minimum time between two cuts (s). |
 
 ### How Slicing Works Internally
 
@@ -63,3 +70,12 @@ When a cut ray intersects a rope segment:
 2. The original rope shrinks to retain particles before the cut point.
 3. A brand new `RopeController` GameObject is instantiated on the fly to take ownership of particles after the cut point, inheriting identical physics and rendering materials.
 4. Both severed halves swing and react independently according to their respective momentum.
+
+Pieces shorter than **Min Cut Length** are not created, and pieces left without pins are handled by **Unpinned Debris Mode** (see [Rope Controller ▸ Breaking & Cutting](/docs/tensio/core-components/rope-controller/#breaking--cutting)). Rope Links follow the cut: a link stays on the piece that holds its particle.
+
+### Cutting from Code
+
+* `rope.Split(segmentIndex, fraction)` — cut at a point of a segment.
+* `rope.SplitAtWorldPosition(worldPos)` — cut at the point closest to a world position (sword slashes, projectiles).
+* `rope.Raycast(ray, out distance, out segmentIndex, out fraction)` — find where a ray hits the rope.
+* Subscribe to `OnSplit` (this rope, the new rope, segment index) or `OnRopeCut` to react to a cut.
