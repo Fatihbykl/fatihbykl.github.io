@@ -12,7 +12,9 @@ slug: docs/fuzzyoptimizer/scene-doctor
 
 **Scene Doctor** is the core diagnostic engine of FuzzyOptimizer. It audits all loaded scenes (active GameObjects and enabled components), the assets they reference (textures, meshes, audio clips, materials), and project-wide graphics and physics settings.
 
-Every diagnostic test is defined as an independent, modular rule. For a full breakdown of the 49 checks, see the [Rule Reference](/docs/fuzzyoptimizer/rule-reference/).
+Every diagnostic test is defined as an independent, modular rule. For a full breakdown of the 56 checks, see the [Rule Reference](/docs/fuzzyoptimizer/rule-reference/).
+
+Objects matched by **Settings › Exclusions** (for example GPU Instancer prototypes or networked objects) and everything under an **Exclude From Optimization** component are skipped by every rule and fix. See [Large Worlds & Exclusions](/docs/fuzzyoptimizer/profiles-settings/#large-worlds--exclusions).
 
 ---
 
@@ -86,6 +88,10 @@ Scene Doctor provides flexible, granular control over how fixes are applied:
 4. **Fix All Safe:** Instantly executes all *Safe* fixes across the entire scene in one command.
 
 Assets requiring importer modifications are automatically batched so that Unity reimports each asset only once, saving significant asset pipeline turnaround time.
+
+:::caution[Not in Play Mode]
+Fixes are blocked while the editor is in Play Mode (a dialog explains why). Scene changes made in Play Mode are lost when you stop, while asset and project setting changes stay, which would leave the project half-optimized. Stop Play Mode, then apply the fix.
+:::
 
 ---
 

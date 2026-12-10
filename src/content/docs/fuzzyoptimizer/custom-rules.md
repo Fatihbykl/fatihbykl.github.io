@@ -155,3 +155,44 @@ var fix = new DelegateFix("Optimize Asset", FixSafety.Moderate, "Custom descript
 | `RegisterCreatedAsset(path)` | Registers new file assets created on disk. |
 | `RecordIrreversible(description)` | Flags an operation that cannot be journal-reversed (informs user in UI). |
 
+:::tip[Respect Exclusions and Moving Worlds]
+Skip objects the user excluded with `ExclusionFilter.IsExcluded(gameObject)` (namespace `FuzzyLogicLabs.FuzzyOptimizer.Editor.Core`); `AuditContext.FindActive<T>()` already leaves them out. If your fix adds static flags, check `FuzzyOptimizerSettings.Current.WorldShiftActive` and leave out *Batching Static* when it is `true`.
+:::
+
+---
+
+### 5. Custom Dashboard Pages
+
+Your own editor tools can appear in the FuzzyOptimizer sidebar. Implement `IDashboardPageProvider` (namespace `FuzzyLogicLabs.FuzzyOptimizer.Editor.UI`); providers are discovered automatically through `TypeCache`, exactly like rules. The Open World module adds its page this way.
+
+```csharp
+using FuzzyLogicLabs.FuzzyOptimizer.Editor.UI;
+using UnityEngine.UIElements;
+
+public sealed class StudioToolsPageProvider : IDashboardPageProvider
+{
+    public string Group => "STUDIO";            // sidebar group heading
+    public string Title => "Studio Tools";      // page title
+    public string Icon => FuzzyIcons.Settings;  // a FuzzyIcons name
+    public int Order => 0;                      // order among module pages
+
+    public VisualElement CreateView(IDashboardHost host) => new StudioToolsView(host);
+}
+
+public sealed class StudioToolsView : DashboardView
+{
+    public StudioToolsView(IDashboardHost host) : base(host) { }
+
+    public override bool WantsSelection => true; // rebuild when the Hierarchy selection changes
+
+    protected override void Build(VisualElement scroll)
+    {
+        var card = FuzzyUI.Card("Studio Tools", FuzzyIcons.Settings, "Project-specific optimizations.");
+        card.Add(new Button(() => Host.Rescan()) { text = "Rescan Scene" });
+        scroll.Add(card);
+    }
+}
+```
+
+`IDashboardHost` gives the page the active `Profile`, the selected platform, the latest audit `Report`, and `Rescan()`, `SetPlatform()` and `Navigate()`.
+

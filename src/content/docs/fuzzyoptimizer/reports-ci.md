@@ -146,3 +146,54 @@ ReportExporter.ExportJson(report, outputDir);
 ReportExporter.ExportHtml(report, outputDir);
 ```
 
+---
+
+## Automation API (`ToolRunOptions`)
+
+Every optimization tool takes an optional `ToolRunOptions` (namespace `FuzzyLogicLabs.FuzzyOptimizer.Editor.Core`), so it can run from your own editor scripts, build steps or batch mode without dialogs and without touching the selection:
+
+| Member | Default | Purpose |
+| :--- | :--- | :--- |
+| `Interactive` | `true` | Show dialogs and progress bars (always off in batch mode). |
+| `SelectResult` | `true` | Select the generated object when done. |
+| `Progress` | — | `Action<string, float>` called with status text and progress 0–1. |
+| `IsCancelled` | — | `Func<bool>` polled between steps; return `true` to stop. |
+| `Session` | Current session | The `OptimizationSession` that records the changes for revert. |
+| `ToolRunOptions.Automation` | — | Preset: not interactive, no selection change. |
+
+```csharp
+using FuzzyLogicLabs.FuzzyOptimizer.Editor.Combiner;
+using FuzzyLogicLabs.FuzzyOptimizer.Editor.Core;
+using FuzzyLogicLabs.FuzzyOptimizer.Editor.Geometry;
+using FuzzyLogicLabs.FuzzyOptimizer.Editor.Impostor;
+using UnityEngine;
+
+var run = ToolRunOptions.Automation;
+run.Progress = (status, p) => Debug.Log($"{p:P0} {status}");
+
+// HLOD for the whole district (objects with LODGroups included)
+var hlod = HLODBuilder.Build(new[] { district }, new HLODOptions { CellSize = 60f }, run);
+
+// Shadow proxies for heavy casters
+var shadows = ShadowProxyGenerator.Generate(ShadowProxyGenerator.FindCandidates(new[] { district }), null, run);
+
+// Octahedral impostors for distant trees
+var impostors = OctahedralImpostorBaker.Bake(trees, new ImpostorBakeOptions { Frames = 8, AtlasSize = 1024 }, run);
+```
+
+The tools refuse to run in Play Mode and skip excluded objects, also when called from code.
+
+---
+
+## Open World Batch Builds (CLI)
+
+HLOD for many tile scenes can be built headless with `OpenWorldCLI.BuildHLOD`, for example on a build server after level designers commit changes. Only changed cells are rebuilt (incremental mode):
+
+```bash
+Unity.exe -batchmode -quit -projectPath <project> \
+  -executeMethod FuzzyLogicLabs.FuzzyOptimizer.OpenWorld.Editor.OpenWorldCLI.BuildHLOD \
+  -fuzzyScenes "Assets/World/Tiles" -fuzzyHlodConfig hlod.json -fuzzyExportFar
+```
+
+Exit codes: `0` success, `1` a scene failed, `2` bad arguments or no scenes. All arguments are described in [Open World: Batch and Command Line Builds](/docs/fuzzyoptimizer/open-world/#5-batch-and-command-line-builds).
+

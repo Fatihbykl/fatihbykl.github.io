@@ -1,6 +1,6 @@
 ---
 title: "07. Runtime Components"
-description: "Zero-allocation object pooling, global particle budget limiter, layer distance culler, and billboard components."
+description: "Zero-allocation object pooling, global particle budget limiter, layer distance culler, impostors, shadow proxies, floating origin helpers and Open World components."
 slug: docs/fuzzyoptimizer/runtime-components
 ---
 
@@ -154,7 +154,107 @@ culler.ApplyPreset(small: 15f, medium: 45f, large: 180f);
 
 ---
 
+## ImpostorRenderer & ImpostorAsset
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Impostor`
+
+Created by the [Octahedral Impostor](/docs/fuzzyoptimizer/tools/#9-octahedral-impostors) baker on the impostor quad that forms the last LOD level of an object. `ImpostorAsset` is a ScriptableObject holding the albedo and normal/depth atlases, the number of views, hemisphere/full-sphere mode and the bounding sphere; objects with identical meshes share one asset. All camera-facing and view blending happens in the `FuzzyOptimizer/Impostor` shader, so the component has **no update loop**.
+
+---
+
+## ShadowProxy
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Core`
+
+Sits on a simplified *Shadows Only* renderer created by [Shadow Proxies](/docs/fuzzyoptimizer/tools/#10-shadow-proxies). It remembers which renderers stopped casting shadows and their original shadow mode, so **Remove Shadow Proxies** restores them exactly. No runtime cost.
+
+---
+
+## HLODRoot
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Core`
+
+Root of a generated HLOD. Stores the cell size, the generated assets and the original culling heights of source LODGroups (restored by **Remove HLOD**). Each cell carries a hidden `HLODCell` component with a content hash, used by incremental rebuilds. In the Open World module, an `HLODRegion` on the root registers the scene's region with the far layer at runtime.
+
+---
+
+## Exclude From Optimization (FuzzyExclude)
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Core`  
+`Add Component > FuzzyOptimizer > Exclude From Optimization`
+
+Marker component: the object and everything under it is skipped by every FuzzyOptimizer tool and Scene Doctor rule. Use it for objects owned by other systems (GPU Instancer, networking, procedural generators). Project-wide exclusions by component name, tag, layer or path are set in [Settings › Exclusions](/docs/fuzzyoptimizer/profiles-settings/#large-worlds--exclusions). No runtime cost.
+
+---
+
+## FuzzyOrigin & Floating Origin Watcher
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Core`
+
+`FuzzyOrigin` is a static hub for floating-origin shifts:
+
+| Member | Description |
+| :--- | :--- |
+| `NotifyShift(Vector3 offset)` | Call from your world mover after it moved the world. |
+| `event Action<Vector3> Shifted` | Raised for every reported shift. |
+| `TotalOffset` | Sum of all shifts so far (use it to place scenes that finish loading after a shift). |
+| `ShiftCount` | Number of shifts so far. |
+
+**Floating Origin Watcher** (`Add Component > FuzzyOptimizer > Floating Origin Watcher`) reports shifts without changing your mover's code: it watches a transform that moves with the world and calls `NotifyShift` when it jumps.
+
+| Property | Default | Purpose |
+| :--- | :--- | :--- |
+| **World Reference** | — | A transform the floating-origin system moves together with the world (world root or a static landmark). |
+| **Camera Reference** | — | Used when no world reference is set: the camera the floating-origin system recenters. |
+| **Minimum Jump** | `100 m` | Movement within one frame larger than this counts as an origin shift. |
+
+```csharp
+using FuzzyLogicLabs.FuzzyOptimizer.Runtime.Core;
+using UnityEngine;
+
+public class MyWorldMover : MonoBehaviour
+{
+    void Recenter(Vector3 offset)
+    {
+        // ... move the world by offset ...
+        FuzzyOrigin.NotifyShift(offset);
+    }
+}
+```
+
+---
+
+## Open World Components
+
+**Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.OpenWorld` (assembly `FuzzyOptimizer.OpenWorld.Runtime`)  
+`Add Component > FuzzyOptimizer > Open World > …`
+
+| Component | Purpose |
+| :--- | :--- |
+| **HLOD Controller** | One per gameplay camera. Turns off detail behind showing proxies (saving CPU culling cost), re-enables it time-sliced before it is needed, and cross-fades between HLOD levels. Zero GC allocations. |
+| **HLOD Volume** | Box around a town or port that becomes one level-2 group. |
+| **HLOD Node** | Generated per HLOD cell or group; holds the switch distances the controller uses. |
+| **HLOD Region** | Generated on each tile scene's HLOD root; tells the far layer which region is loaded. |
+| **HLOD Far Node** | Generated in far layer scenes; hides its proxy while the matching region is loaded and shows it again in the same frame it unloads. |
+
+Full description and settings: [Open World & Large Worlds](/docs/fuzzyoptimizer/open-world/).
+
+---
+
+## Shaders
+
+| Shader | Used by | Features |
+| :--- | :--- | :--- |
+| `FuzzyOptimizer/Proxy` | Baked HLOD proxies | URP + Built-in, SRP Batcher, GPU instancing, LOD cross-fade, `_FuzzyFade` dither, shadow caster, depth pass. |
+| `FuzzyOptimizer/Impostor` | Octahedral impostors | Camera-facing in the vertex shader, 3-view blending, alpha clip, main light + ambient lighting, shadows, cross-fade, instancing. |
+
+Both are included in builds through the materials that use them; URP 14 (Unity 2022.3) and URP 17 (Unity 6) are supported.
+
+---
+
 ## BillboardRotator
+
+*Legacy (1.x).* New projects should use octahedral impostors.
 
 **Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Culling`
 
@@ -166,6 +266,8 @@ Drives single-quad baked billboards to always face the active camera:
 ---
 
 ## MultiAngleBillboard
+
+*Legacy (1.x).* New projects should use octahedral impostors.
 
 **Namespace:** `FuzzyLogicLabs.FuzzyOptimizer.Runtime.Culling`  
 *Requires an attached `Renderer` component.*

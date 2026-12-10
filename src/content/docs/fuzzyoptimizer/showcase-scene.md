@@ -17,6 +17,14 @@ Assets/FuzzyLogicLabs/FuzzyOptimizer/Demo/FuzzyOptimizer_Showcase.unity
 
 **Fuzzy Harbor** depicts a picturesque Mediterranean coastal town at golden hour. It was deliberately engineered so that **every single audit rule category and optimization tool has authentic, real-world problems to solve** while preserving visual aesthetics on camera. All textures, 3D meshes, audio files, and scripts are generated procedurally (see `Third-Party Notices.txt`).
 
+:::note[Built-in Render Pipeline]
+The showcase is authored for URP. When you open it in a Built-in project, FuzzyOptimizer offers to convert its materials (URP Lit → Standard, particles and terrain included). You can also run it later from `Assets > Fuzzy Logic Labs > FuzzyOptimizer > Convert Demo to Built-in Render Pipeline`.
+:::
+
+:::tip[Large World Demo]
+For a streamed open world (about 18,000 renderers and 5,000 LODGroups in 9 tile scenes, with a floating origin and a tile streamer), generate the **Open World Port** demo from `Window > Fuzzy Logic Labs > FuzzyOptimizer > Demo > Create Open World Port Demo`. See [Open World: Demo](/docs/fuzzyoptimizer/open-world/#7-demo-open-world-port).
+:::
+
 ---
 
 ## District Bottleneck Breakdown
@@ -31,7 +39,7 @@ The showcase scene is divided into distinct zones, each targeting specific optim
 | **Windmill Hill** | An Animator-driven windmill whose rotating blades contain static colliders (triggering physics transform dirtying) set to *Always Animate*. |
 | **Harbor & Lighthouse** | Hundreds of individual wooden pier planks and mooring posts. Bobbing boats with skinned fabric pennants marked with *Update When Offscreen*. 16 dockside cargo crates configured with continuous dynamic physics. A 14-second uncompressed stereo PCM wave ambience attached to a 3D emitter. A revolving lighthouse with two shadow-casting realtime spotlights. |
 | **Harbor Festival** | Bonfires and torches featuring particle systems that cast shadows, calculate high-quality world raycast collisions, always simulate off-screen, and permit 5,000 particles. A celebratory spark beacon spawning projectiles via `Instantiate()`/`Destroy()` to demonstrate the runtime pool manager. |
-| **Forest & Mountain Castle** | Over 900 trees and 600 boulders spanning out to 340 meters (demonstrating layer distance culling, size culling, and 8-way impostor baking). Five 34,000-triangle castle towers on the mountain peak. A large terrain configured with expensive basemap and pixel error settings, and an excessive 3,000 m camera far clip plane. |
+| **Forest & Mountain Castle** | Over 900 trees and 600 boulders spanning out to 340 meters (demonstrating layer distance culling, size culling, and octahedral impostor baking). Five 34,000-triangle castle towers on the mountain peak. A large terrain configured with expensive basemap and pixel error settings, and an excessive 3,000 m camera far clip plane. |
 
 ---
 
@@ -62,7 +70,8 @@ Experience the full power of FuzzyOptimizer in 5 simple steps:
 5. **Explore Standalone Tools:** Open the scene and test targeted tools manually:
    - Use the **Burst Decimator** on the 38k fountain knot in Market Square.
    - Use the **Collider Optimizer** on Temple Hill columns.
-   - Bake **8-directional impostors** for the distant mountain forest.
+   - Bake **octahedral impostors** for the distant mountain forest.
+   - Add **shadow proxies** to the 34,000-triangle castle towers.
    - Attach `ZeroAllocPoolManager` to the festival spark beacon.
 
 :::tip[Non-Destructive Experimentation]

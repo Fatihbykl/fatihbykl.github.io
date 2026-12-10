@@ -19,9 +19,12 @@ FuzzyOptimizer integrates seamlessly into the Unity Editor toolbar, project cont
 | `Window > Fuzzy Logic Labs > FuzzyOptimizer` | **Welcome** | Re-opens the introductory welcome window and quick links. |
 | `Window > Fuzzy Logic Labs > FuzzyOptimizer` | **Scene View Heatmap** | Toggles the diagnostic Scene View visualizer overlay. |
 | `Window > Fuzzy Logic Labs > FuzzyOptimizer` | **Hierarchy Issue Icons** | Toggles real-time issue indicator icons directly in the Hierarchy window. |
+| `Window > Fuzzy Logic Labs > FuzzyOptimizer > Demo` | **Create Open World Port Demo** | Generates the streamed Open World Port demo (see [Open World](/docs/fuzzyoptimizer/open-world/#7-demo-open-world-port)). |
 | `Assets > Fuzzy Logic Labs > FuzzyOptimizer` | **Clean Up Unused Generated Assets** | Scans `Assets/FuzzyOptimizer_Generated/` and cleans up orphaned assets. |
+| `Assets > Fuzzy Logic Labs > FuzzyOptimizer` | **Convert Demo to Built-in Render Pipeline** | Switches the showcase demo materials to Built-in shaders when the project uses the Built-in Render Pipeline. |
 | `Assets > Create > FuzzyOptimizer` | **Optimization Profile** | Creates a new customizable `OptimizerProfile` ScriptableObject asset. |
-| `Add Component > FuzzyOptimizer` | *Runtime Components* | Adds components like `ZeroAllocPoolManager`, `GlobalVFXBudgetLimiter`, etc. (See [Runtime Components](/docs/fuzzyoptimizer/runtime-components/)). |
+| `Add Component > FuzzyOptimizer` | *Runtime Components* | Adds components like `ZeroAllocPoolManager`, `GlobalVFXBudgetLimiter`, `Exclude From Optimization`, `Floating Origin Watcher`, etc. (See [Runtime Components](/docs/fuzzyoptimizer/runtime-components/)). |
+| `Add Component > FuzzyOptimizer > Open World` | *Open World Components* | `HLOD Controller`, `HLOD Volume`, `HLOD Region`, `HLOD Node`, `HLOD Far Node` (See [Open World](/docs/fuzzyoptimizer/open-world/)). |
 
 :::note[Theme Support]
 The entire FuzzyOptimizer UI Toolkit interface automatically adapts to both Unity Editor Dark and Light themes with high-contrast typography and native ergonomics.
@@ -40,18 +43,23 @@ The persistent top header bar contains primary session controls:
 
 ## Dashboard Pages
 
-The dashboard is structured into 8 specialized modules:
+The dashboard sidebar groups its pages into **Diagnose**, **Optimize**, **Runtime**, **Results** and, when the Open World module is installed, **Open World**:
 
 | Page | Purpose & Workflow |
 | :--- | :--- |
 | **Overview** | Displays the main Health Score radial gauge, projected score after Safe fixes, platform budget consumption bars (draw calls, triangles, VRAM), recommended next steps, and top bottlenecks. |
 | **Scene Doctor** | The primary audit interface. Groups detected issues by rule category. Provides search, severity filters, individual fixes, rule-wide batch fixes, and false-positive ignore options. The `⋯` menu exposes **Session History**, **Revert**, **Export Report**, and **Audit Build Scenes**. |
-| **Mesh Combiner** | Merges static meshes by spatial grid cells with texture atlasing and creates HLOD proxy networks for open environments. |
-| **Mesh & Colliders** | Hosts the Burst-compiled Quadric Error Metrics (QEM) decimator, automated LOD chain generator, mesh repair utilities, and low-poly collider generation. |
-| **Culling & Impostors** | Manages layer-based distance culling, size-based culling, one-click occlusion culling bakes, and multi-angle billboard/impostor generation. |
+| **Mesh Combiner** | Merges static meshes by spatial grid cells with texture atlasing and builds HLOD proxies (including objects with LODGroups, with baked proxy materials). |
+| **Mesh & Colliders** | Hosts the Burst-compiled Quadric Error Metrics (QEM) decimator, automated LOD chain generator, shadow proxies, mesh repair utilities, and low-poly collider generation. |
+| **Culling & Impostors** | Manages layer-based distance culling, size-based culling, one-click occlusion culling bakes, and octahedral impostor baking. |
 | **Memory Shield** | Configures zero-allocation object pooling and the global particle VFX budget limiter, complete with live Play Mode telemetry graphs. |
 | **Results** | Visualizes before/after optimization metrics, measured FPS improvements, interactive swipe comparisons, and historical benchmark logs. |
-| **Settings** | Manages platform budget thresholds, enables/disables any of the 49 audit rules, configures editor integration flags, and sets up automated Player Build Check gates. |
+| **Open World HLOD** *(Open World)* | Multi-level HLOD build, HLOD Controller setup, far layer export, and batch builds. See [Open World & Large Worlds](/docs/fuzzyoptimizer/open-world/). |
+| **Settings** | Manages platform budget thresholds, World shift mode, exclusions, enables/disables any of the 56 audit rules, configures editor integration flags, and sets up automated Player Build Check gates. |
+
+:::tip[Custom Pages]
+Your own tools can add pages to the sidebar by implementing `IDashboardPageProvider`. See [Writing Custom Rules: Custom Dashboard Pages](/docs/fuzzyoptimizer/custom-rules/#5-custom-dashboard-pages).
+:::
 
 ---
 
@@ -64,7 +72,7 @@ In Edit Mode, metrics are **calculated through precision estimation from the per
 - **Texture VRAM:** Aggregates unique texture memory consumed by materials visible to the active camera.
 
 :::tip[True Play Mode Frame Times]
-Edit-mode numbers represent camera-frustum estimates. To record physical frame times, CPU/GPU thread timings, and microsecond draw calls, run [Optimize & Measure FPS](/docs/fuzzyoptimizer/one-click-optimize/#optimize--measure-fps), which launches automated Play Mode benchmarks.
+Edit-mode numbers represent camera-frustum estimates. To record physical frame times, CPU/GPU thread timings, and microsecond draw calls, run [Optimize & Measure FPS](/docs/fuzzyoptimizer/one-click-optimize/#optimize--measure-fps-automated-benchmark), which launches automated Play Mode benchmarks.
 :::
 
 ---
@@ -97,7 +105,7 @@ When enabled, FuzzyOptimizer marks problematic GameObjects directly in the Unity
 
 ## Cleaning Up Generated Assets
 
-When running mesh combining, texture packing, or LOD generation, assets are written cleanly to `Assets/FuzzyOptimizer_Generated/`. If you subsequently delete combined objects or roll back experimental setups outside the session manager, orphaned files can accumulate.
+When running mesh combining, texture packing, or LOD generation, assets are written cleanly to `Assets/FuzzyOptimizer_Generated/`. Scene-bound output (HLOD, combined meshes) goes into a folder per scene, `Assets/FuzzyOptimizer_Generated/<Scene>/<Kind>/`, so streamed tile scenes stay self-contained. If you subsequently delete combined objects or roll back experimental setups outside the session manager, orphaned files can accumulate.
 
 Select **`Assets > Fuzzy Logic Labs > FuzzyOptimizer > Clean Up Unused Generated Assets`** to perform an instant asset dependency audit. Any generated file not referenced by any scene or prefab in your project is identified and safely moved to the OS Trash after your explicit confirmation.
 

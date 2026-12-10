@@ -78,9 +78,40 @@ Always commit `ProjectSettings/FuzzyOptimizerSettings.json` to your version cont
 | :--- | :--- | :--- |
 | **Custom Profile Asset** | Settings > Target Platform | None |
 | **Ignored False Positives** | Scene Doctor (Right-click issue); Clear all in Settings | None |
-| **Disabled Rules Registry** | Settings > Scene Doctor Rules (Search & toggle) | All 49 rules enabled |
+| **Disabled Rules Registry** | Settings > Scene Doctor Rules (Search & toggle) | All 56 rules enabled |
+| **World Shift Mode** | Settings > Large worlds | Off (moving worlds are also detected automatically) |
+| **Exclusions** | Settings > Exclusions | `GPUInstancer`, `GPUI`, `NetworkObject`, `NetworkIdentity` |
 | **Hierarchy Issue Badges** | Settings > Editor Integration | Enabled |
 | **Build Check Gate** | Settings > Build Check (Enabled, profile, min score, critical flag) | Disabled |
+
+---
+
+## Large Worlds & Exclusions
+
+### World Shift Mode
+
+**Settings › Large worlds › World shift mode (floating origin)**. Turn it on when your project moves the whole world at runtime (floating origin, World Streamer's World Mover). Then:
+
+- generated proxies, combined meshes and impostors are never marked *Batching Static*;
+- the *Mark static* rule and the One-Click occlusion bake are skipped;
+- Scene Doctor warns about static batching and baked occlusion data, which do not follow a world shift.
+
+Known world movers in the open scenes are **detected automatically** and handled the same way. The **Floating Origin Detected** rule then offers to turn the setting on, which matters when the mover lives in another scene than the one you optimize. See [Open World: Floating Origin](/docs/fuzzyoptimizer/open-world/#floating-origin--moving-world).
+
+### Exclusions
+
+**Settings › Exclusions** keeps objects that belong to other systems away from every FuzzyOptimizer tool and fix (combining, HLOD, LODs, impostors, shadow proxies, Scene Doctor issues):
+
+| Field | Default | Matches |
+| :--- | :--- | :--- |
+| **Component name prefixes** | `GPUInstancer`, `GPUI`, `NetworkObject`, `NetworkIdentity` | Type name or full name of a component on the object or its parents. |
+| **Tags** | — | Comma separated tag names. |
+| **Layers** | — | Layer mask. |
+| **Prefab paths** | — | Asset path prefixes, e.g. `Assets/ThirdParty/Vegetation`. Instances of prefabs/models under them are excluded. |
+
+To exclude a single hierarchy, add **Exclude From Optimization** (`Add Component > FuzzyOptimizer > Exclude From Optimization`) to its root.
+
+Both settings are stored in `ProjectSettings/FuzzyOptimizerSettings.json` and shared with your team.
 
 ---
 
@@ -89,13 +120,16 @@ Always commit `ProjectSettings/FuzzyOptimizerSettings.json` to your version cont
 | File Path / Directory | Content Type | Commit to Git? |
 | :--- | :--- | :---: |
 | `Assets/FuzzyOptimizer_Generated/Atlases/` | Packed texture atlases and materials | **Yes** (if used by scene) |
-| `Assets/FuzzyOptimizer_Generated/Combined/` | Merged static meshes and prefab assets | **Yes** (if used by scene) |
-| `Assets/FuzzyOptimizer_Generated/HLOD/` | HLOD proxy meshes and LOD groups | **Yes** (if used by scene) |
+| `Assets/FuzzyOptimizer_Generated/<Scene>/Combined/` | Merged static meshes and prefab assets | **Yes** (if used by scene) |
+| `Assets/FuzzyOptimizer_Generated/<Scene>/HLOD/` | HLOD proxy meshes, baked proxy textures and materials | **Yes** (if used by scene) |
+| `Assets/FuzzyOptimizer_Generated/Impostors/` | Octahedral impostor assets, atlases and materials | **Yes** (if used by scene) |
+| `Assets/FuzzyOptimizer_Generated/ShadowProxies/` | Simplified shadow-only meshes | **Yes** (if used by scene) |
 | `Assets/FuzzyOptimizer_Generated/LODs/` | Burst-generated LOD1 and LOD2 meshes | **Yes** (if used by scene) |
 | `Assets/FuzzyOptimizer_Generated/Decimated/` | Decimated mesh geometry | **Yes** (if used by scene) |
 | `Assets/FuzzyOptimizer_Generated/Repaired/` | Welded / repaired mesh copies | **Yes** (if used by scene) |
 | `Assets/FuzzyOptimizer_Generated/Colliders/` | Low-poly collision proxy meshes | **Yes** (if used by scene) |
-| `Assets/FuzzyOptimizer_Generated/Billboards/` | Camera billboards and 8-way impostor atlases | **Yes** (if used by scene) |
+| `Assets/FuzzyOptimizer_Generated/<Scene>/Billboards/` | Legacy 1.x billboards and 8-way atlases | **Yes** (if used by scene) |
+| `<Tile Scene>_FuzzyFar.unity` (next to each tile scene) | Open World far layer scenes | **Yes** (if streamed) |
 | `ProjectSettings/FuzzyOptimizerSettings.json` | Ignores, rule states, build quality gate | **YES (Required)** |
 | `FuzzyOptimizerReports/` | Exported JSON and HTML audit reports | **No** (Add to `.gitignore`) |
 | `Library/FuzzyOptimizer/Sessions/` | Revert journals, asset backups, scene snapshots | **No** (Local editor cache) |

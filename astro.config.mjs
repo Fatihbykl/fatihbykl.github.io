@@ -426,7 +426,7 @@ export default defineConfig({
                   link: '/docs/fuzzyoptimizer/scene-doctor/',
                 },
                 {
-                  label: '04. Rule Reference (49 Rules)',
+                  label: '04. Rule Reference (56 Rules)',
                   link: '/docs/fuzzyoptimizer/rule-reference/',
                 },
                 {
@@ -475,6 +475,19 @@ export default defineConfig({
                 {
                   label: '12. FAQ & Troubleshooting',
                   link: '/docs/fuzzyoptimizer/faq/',
+                },
+              ],
+            },
+            {
+              label: 'Open World (2.0)',
+              items: [
+                {
+                  label: '13. Open World & Large Worlds',
+                  link: '/docs/fuzzyoptimizer/open-world/',
+                },
+                {
+                  label: '14. Release Notes',
+                  link: '/docs/fuzzyoptimizer/release-notes/',
                 },
               ],
             },

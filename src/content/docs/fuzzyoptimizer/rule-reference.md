@@ -1,6 +1,6 @@
 ---
 title: "04. Rule Reference"
-description: "Comprehensive catalog of all 49 Scene Doctor audit rules across 17 categories with stable IDs and automated fixes."
+description: "Comprehensive catalog of all 56 Scene Doctor audit rules across 17 categories with stable IDs and automated fixes."
 slug: docs/fuzzyoptimizer/rule-reference
 ---
 
@@ -10,7 +10,9 @@ slug: docs/fuzzyoptimizer/rule-reference
 
 ## Overview
 
-Scene Doctor includes **49 built-in audit rules** organized across **17 categories**. 
+Scene Doctor includes **56 built-in audit rules** organized across **17 categories**. Rules marked **2.0** were added in version 2.0.
+
+Objects matched by [Exclusions](/docs/fuzzyoptimizer/profiles-settings/#large-worlds--exclusions) never produce issues.
 
 All thresholds dynamically adapt to the currently selected platform profile (see [Profiles & Settings](/docs/fuzzyoptimizer/profiles-settings/)). Rule IDs are permanent and stable: they are used by the false-positive ignore system, the disabled rules registry, CI logs, and exported reports.
 
@@ -55,7 +57,10 @@ See [Fix Safety Levels](/docs/fuzzyoptimizer/scene-doctor/#fix-safety-levels) fo
 | :--- | :--- | :--- | :--- |
 | `rendering.gpu-instancing` | GPU Instancing Disabled | Identical meshes rendered repeatedly across the scene with instancing disabled and the SRP Batcher inactive. | *Enable Instancing* (Safe). Enables GPU Instancing on the shared material. |
 | `rendering.duplicate-materials` | Duplicate Materials | Duplicate material instances with identical shader properties and textures that break batching opportunities. | *Use Single Material* (Moderate). Remaps renderers to a single canonical material asset. |
-| `rendering.missing-static` | Non-Moving Props Not Marked Static | Non-moving environment props without scripts, animators, or rigidbodies that lack static flags. | *Mark Static* (Moderate). Applies Batching Static and Occluder/Occludee Static flags. |
+| `rendering.missing-static` | Non-Moving Props Not Marked Static | Non-moving environment props without scripts, animators, or rigidbodies that lack static flags. Turned off in World shift mode. | *Mark Static* (Moderate). Applies Batching Static and Occluder/Occludee Static flags. |
+| `rendering.lod-crossfade-disabled` **2.0** | LOD Cross-Fade Disabled In URP | LODGroups in the scene use cross-fade, but *LOD Cross Fade* is off on the URP Asset, so transitions pop. | *Enable LOD Cross Fade* (Safe). Turns the option on in the URP Asset. |
+| `rendering.moving-world-detected` **2.0** | Floating Origin Detected | The scene contains a component that moves the world at runtime (floating origin, World Streamer's World Mover), but World shift mode is off. | *Enable World Shift Mode* (Safe). Turns the setting on in FuzzyOptimizer Settings. |
+| `rendering.static-batching-moving-world` **2.0** | Static Batching With Floating Origin | World shift mode is on, static batching is enabled for the build target, and the scene has *Batching Static* renderers. Statically batched objects do not follow a world shift. Critical. | *Disable Static Batching* (Moderate). Turns static batching off in Player Settings for the active target. |
 
 ---
 
@@ -64,10 +69,12 @@ See [Fix Safety Levels](/docs/fuzzyoptimizer/scene-doctor/#fix-safety-levels) fo
 | Stable ID | Rule Name | Condition & Diagnostic Check | Automated Fix Action |
 | :--- | :--- | :--- | :--- |
 | `shadows.small-caster` | Small Shadow Casters | Renderers whose bounding dimension is smaller than the platform's shadow caster threshold that still cast shadows. | *Disable Shadows* (Safe). Sets `castShadows = Off` on the renderer. |
+| `shadows.heavy-caster` **2.0** | Heavy Shadow Casters | Objects that cast realtime shadows from a high-poly mesh (1,500 triangles on Mobile/VR, 4,000 on Desktop Mid, 8,000 on Desktop High). | *Add Shadow Proxy* (Moderate). Adds a simplified *Shadows Only* proxy (for LODGroups: from their lowest LOD) and stops the visible meshes from casting. See [Shadow Proxies](/docs/fuzzyoptimizer/tools/#10-shadow-proxies). |
 | `lighting.shadowed-local-lights` | Shadow-Casting Point/Spot Lights | Realtime point lights (rendering 6 cubemap shadow passes per frame) or spot lights with realtime shadows enabled. | *Disable Shadows* (Moderate). Disables realtime shadows on the light component. |
 | `lighting.realtime-count` | Too Many Realtime Lights | Active realtime point and spot light count exceeds the platform performance budget. | — Bake lightmaps or switch lights to *Mixed* or *Baked*. |
 | `lighting.realtime-probe-every-frame` | Reflection Probes Updating Every Frame | Realtime reflection probes configured to redraw 6 cubemap faces every frame. | *Refresh On Awake* (Moderate). Switches probe update mode to *Via Scripting* / *On Awake*. |
 | `lighting.missing-light-probes` | Baked Lighting Without Light Probes | Scene utilizes lightmaps for static geometry but lacks a `LightProbeGroup` for dynamic props and characters. | — Add a `LightProbeGroup` component to cover the play space and re-bake. |
+| `lighting.proxy-lightmap-mismatch` **2.0** | Proxy Lighting Mismatch | HLOD proxies or impostors replace lightmapped renderers, but the scene has no light probes, so the proxies get only ambient light and change brightness at the switch. | — Add a Light Probe Group over the area and bake lighting. |
 
 ---
 
@@ -79,6 +86,8 @@ See [Fix Safety Levels](/docs/fuzzyoptimizer/scene-doctor/#fix-safety-levels) fo
 | `culling.occlusion-not-baked` | Occlusion Culling Not Baked | Scene contains static occluders but lacks precomputed occlusion culling data. | *Bake Occlusion* (Moderate). Initiates background occlusion bake with platform settings. |
 | `culling.layer-distances` | Layer Distance Culling | GameObjects assigned to prop layers without native per-layer cull distances configured. | *Add Layer Distance Culler* (Moderate). Attaches `LayerDistanceCuller` to the main camera. |
 | `culling.small-objects` | Small Objects Never Culled by Size | Microscopic props that continue rendering even when occupying only 1–2 pixels on screen. | *Add Size Culling* (Moderate). Configures single-level `LODGroup` with cull transition height. |
+| `culling.gpu-occlusion` **2.0** | GPU Resident Drawer & GPU Occlusion Culling | *Unity 6+, URP.* For large scenes (or any scene in World shift mode): GPU Resident Drawer off, GPU occlusion off, renderer not Forward+, BatchRendererGroup variants stripped, static batching on. Notes when GPU Instancer is present. | *Enable GPU Resident Drawer*, *Enable GPU Occlusion Culling*, *Use Forward+* (Moderate); *Keep BRG Variants* (Safe). See [GPU occlusion](/docs/fuzzyoptimizer/tools/#11-gpu-resident-drawer--gpu-occlusion-unity-6-urp). |
+| `culling.baked-occlusion-moving-world` **2.0** | Baked Occlusion With Floating Origin | World shift mode is on and the scene has baked occlusion data, which assumes the world never moves. | — Clear the data (*Window › Rendering › Occlusion Culling › Clear*) and use GPU occlusion culling instead. |
 
 ---
 
@@ -159,7 +168,7 @@ See [Fix Safety Levels](/docs/fuzzyoptimizer/scene-doctor/#fix-safety-levels) fo
 
 | Stable ID | Rule Name | Condition & Diagnostic Check | Automated Fix Action |
 | :--- | :--- | :--- | :--- |
-| `hierarchy.missing-script` | Missing Scripts | GameObjects referencing deleted or unlinked `MonoBehaviour` script components. | *Remove Missing Scripts* (Moderate). (Irreversible via journal; see [History & Revert](/docs/fuzzyoptimizer/scene-doctor/#history--revert)). |
+| `hierarchy.missing-script` | Missing Scripts | GameObjects referencing deleted or unlinked `MonoBehaviour` script components. | *Remove Missing Scripts* (Moderate). (Irreversible via journal; see [History & Revert](/docs/fuzzyoptimizer/scene-doctor/#history--revert-system)). |
 | `hierarchy.empty-update` | Empty Update Methods | `MonoBehaviour` scripts defining empty `Update()`, `LateUpdate()`, or `FixedUpdate()` callbacks called every frame by the native C++ engine. | — Remove the unused callback methods directly from the C# source code. |
 
 ---
